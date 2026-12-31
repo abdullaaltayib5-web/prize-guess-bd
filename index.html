@@ -1,0 +1,967 @@
+.....
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Auction Battle BD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Bengali & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --card-bg: #161e2e;
+      --amber-accent: #f59e0b;
+      --emerald-win: #10b981;
+      --red-lose: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.07) 0%, transparent 45%);
+    }
+
+    /* Auction Pedestal Glow */
+    .pedestal-glow {
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(22, 30, 46, 0.9) 70%);
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.16), inset 0 0 18px rgba(245, 158, 11, 0.12);
+    }
+
+    /* Radar Search Pulse */
+    @keyframes radar-pulse {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .radar-ring {
+      animation: radar-pulse 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .radar-ring-delay {
+      animation: radar-pulse 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) 0.55s infinite;
+    }
+
+    /* Smooth Screen Fade */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .screen-enter {
+      animation: fadeInUp 0.28s ease-out forwards;
+    }
+
+    /* Reveal Pop */
+    @keyframes popScale {
+      0% { transform: scale(0.82); opacity: 0; }
+      65% { transform: scale(1.06); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-reveal {
+      animation: popScale 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Number Input Cleanup */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0b0f19;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.32);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+      filter: brightness(0.95);
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .num-font {
+      font-family: 'Inter', 'Noto Sans Bengali', sans-serif;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between min-h-screen w-full">
+
+  <!-- Main App Shell (Mobile-first max-w-md) -->
+  <div class="w-full max-w-md min-h-screen flex flex-col justify-between px-4 py-3 relative">
+
+    <!-- Persistent Top Header -->
+    <header class="flex items-center justify-between w-full py-2 mb-2 border-b border-slate-800/80">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="confirmGoHome()">
+        <span class="text-2xl leading-none">🔨</span>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-amber-400 leading-tight num-font">Auction Battle BD</h1>
+          <p class="text-[10px] text-slate-400 leading-none mt-0.5">দাম গেস করো, ম্যাচ জিতো!</p>
+        </div>
+      </div>
+
+      <!-- Sound Toggle Button -->
+      <button id="muteBtn" onclick="toggleSound()" aria-label="Toggle Sound"
+        class="flex items-center justify-center w-10 h-10 rounded-xl bg-slate-800/90 border border-slate-700 text-amber-400 active:scale-95 transition">
+        <span id="muteIcon" class="text-lg">🔊</span>
+      </button>
+    </header>
+
+    <!-- Main Dynamic Content Area -->
+    <main class="flex-1 flex flex-col justify-center w-full">
+
+      <!-- ==================== SCREEN 1: HOME ==================== -->
+      <section id="screen-home" class="screen-enter flex flex-col gap-5 py-2">
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold">
+            <span>🔥</span> লাইভ অকশন ডুয়েল
+          </div>
+          <h2 class="text-2xl font-extrabold text-white leading-snug">
+            বাংলাদেশের জিনিসের দাম কত?<br>
+            <span class="text-amber-400">সবচেয়ে কাছে গেলেই পয়েন্ট!</span>
+          </h2>
+          <p class="text-xs text-slate-400 max-w-xs mx-auto">
+            প্রতিটি রাউন্ডে ২০ সেকেন্ড সময়। আসল দামের (৳) সবচেয়ে কাছাকাছি গেস করে প্রতিপক্ষকে হারাও।
+          </p>
+        </div>
+
+        <!-- Home Settings Card -->
+        <div class="bg-[#161e2e] border border-slate-700/70 rounded-2xl p-4 shadow-xl space-y-4">
+          <!-- Player Nickname -->
+          <div>
+            <label for="playerNameInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
+              তোমার নাম (Nickname)
+            </label>
+            <input id="playerNameInput" type="text" maxlength="16" placeholder="যেমন: তুমি" value="তুমি"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-white text-sm font-medium focus:outline-none focus:border-amber-400 transition">
+          </div>
+
+          <!-- Round Selector -->
+          <div>
+            <span class="block text-xs font-semibold text-slate-300 mb-2">কয় রাউন্ড খেলবে?</span>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="roundBtn5" onclick="selectRounds(5)"
+                class="py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition flex items-center justify-center gap-1.5 bg-amber-500/15 border-amber-400 text-amber-300">
+                ⚡ ৫ রাউন্ড
+              </button>
+              <button id="roundBtn10" onclick="selectRounds(10)"
+                class="py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition flex items-center justify-center gap-1.5 bg-slate-900/60 border-slate-700 text-slate-300">
+                🏆 ১০ রাউন্ড
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Match CTA -->
+        <button onclick="startMatchmaking()"
+          class="btn-primary w-full py-4 rounded-2xl font-extrabold text-base flex items-center justify-center gap-2 tracking-wide">
+          <span>🚀</span> Quick Match (Play Online)
+        </button>
+
+        <!-- Small Rules Chips -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-[#161e2e]/70 border border-slate-800 rounded-xl p-2">
+            <div class="text-base">⏱️</div>
+            <div class="text-[11px] text-slate-300 font-semibold mt-0.5">২০ সেকেন্ড</div>
+          </div>
+          <div class="bg-[#161e2e]/70 border border-slate-800 rounded-xl p-2">
+            <div class="text-base">🇧🇩</div>
+            <div class="text-[11px] text-slate-300 font-semibold mt-0.5">২০+ আইটেম</div>
+          </div>
+          <div class="bg-[#161e2e]/70 border border-slate-800 rounded-xl p-2">
+            <div class="text-base">🎯</div>
+            <div class="text-[11px] text-slate-300 font-semibold mt-0.5">৳ গেস ডুয়েল</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: MATCHMAKING ==================== -->
+      <section id="screen-matchmaking" class="hidden screen-enter flex-col items-center justify-center text-center py-8 gap-6">
+        <div class="relative flex items-center justify-center w-36 h-36">
+          <div class="absolute inset-0 rounded-full border-2 border-amber-400/50 radar-ring"></div>
+          <div class="absolute inset-0 rounded-full border-2 border-amber-400/40 radar-ring-delay"></div>
+          <div class="relative z-10 w-24 h-24 rounded-full bg-[#161e2e] border-2 border-amber-400 flex items-center justify-center shadow-lg">
+            <span id="searchCenterIcon" class="text-4xl">🔎</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <h2 id="matchStatusTitle" class="text-xl font-extrabold text-white">প্রতিপক্ষ খোঁজা হচ্ছে...</h2>
+          <p id="matchStatusSub" class="text-xs text-slate-400">অনলাইন প্লেয়ার সার্চ করা হচ্ছে (অপেক্ষা করো)</p>
+        </div>
+
+        <!-- Matched Card Preview -->
+        <div id="matchedPreview" class="hidden w-full bg-[#161e2e] border border-emerald-500/50 rounded-2xl p-4 items-center justify-between gap-2 pop-reveal">
+          <div class="flex flex-col items-center flex-1">
+            <div class="w-11 h-11 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center text-xl">🧑</div>
+            <span id="matchPlayerName" class="text-xs font-bold text-white mt-1.5 truncate max-w-[100px]">তুমি</span>
+          </div>
+          <div class="text-amber-400 font-extrabold text-sm num-font px-2">VS</div>
+          <div class="flex flex-col items-center flex-1">
+            <div class="w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-xl">🤖</div>
+            <div class="flex items-center gap-1 mt-1.5">
+              <span id="matchBotName" class="text-xs font-bold text-white truncate max-w-[90px]">DhakaBot</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold bg-slate-700 text-amber-300 rounded num-font">BOT</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="cancelMatchmaking()" class="text-xs text-slate-400 hover:text-slate-200 underline underline-offset-4 py-2 px-4">
+          বাতিল করো
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 3: GAMEPLAY ROUND ==================== -->
+      <section id="screen-game" class="hidden screen-enter flex-col gap-3 w-full">
+        <!-- Scoreboard Header -->
+        <div class="bg-[#161e2e] border border-slate-700/80 rounded-2xl p-3 flex items-center justify-between">
+          <!-- Player Score -->
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-amber-500/20 border border-amber-400/70 flex items-center justify-center text-base">🧑</div>
+            <div>
+              <div id="hudPlayerName" class="text-[11px] text-slate-300 font-semibold truncate max-w-[75px]">তুমি</div>
+              <div id="hudPlayerScore" class="text-lg font-extrabold text-amber-400 leading-none num-font">0</div>
+            </div>
+          </div>
+
+          <!-- Round & Timer Center -->
+          <div class="flex flex-col items-center">
+            <span id="hudRoundText" class="text-[11px] font-bold text-slate-300 num-font">রাউন্ড 1/5</span>
+            <div id="timerPill" class="mt-1 px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 flex items-center gap-1 text-xs font-extrabold text-emerald-400 num-font">
+              <span>⏱️</span>
+              <span id="timerValue">20</span>s
+            </div>
+          </div>
+
+          <!-- Bot Score -->
+          <div class="flex items-center gap-2 text-right">
+            <div>
+              <div class="flex items-center justify-end gap-1">
+                <span class="px-1 py-0.2 text-[8px] font-bold bg-slate-700 text-amber-300 rounded num-font">BOT</span>
+                <span id="hudBotName" class="text-[11px] text-slate-300 font-semibold truncate max-w-[72px]">DhakaBot</span>
+              </div>
+              <div id="hudBotScore" class="text-lg font-extrabold text-emerald-400 leading-none num-font">0</div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/70 flex items-center justify-center text-base">🤖</div>
+          </div>
+        </div>
+
+        <!-- Timer Progress Bar -->
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="timerBar" class="h-full bg-amber-400 transition-all duration-1000 linear" style="width: 100%;"></div>
+        </div>
+
+        <!-- Item Auction Card -->
+        <div class="bg-[#161e2e] border border-slate-700/80 rounded-2xl p-4 flex flex-col items-center text-center shadow-xl">
+          <!-- Category Badge -->
+          <span id="itemCategory" class="px-3 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold mb-3">
+            স্ট্রিট ফুড
+          </span>
+
+          <!-- Glowing Pedestal Illustration -->
+          <div class="w-28 h-28 rounded-full pedestal-glow border border-amber-400/40 flex items-center justify-center mb-3 relative">
+            <span id="itemEmoji" class="text-6xl select-none drop-shadow-lg">☕</span>
+          </div>
+
+          <h3 id="itemName" class="text-lg font-extrabold text-white leading-snug">
+            ১ কাপ দুধ চা
+          </h3>
+          <p id="itemHint" class="text-[11px] text-slate-400 mt-1">
+            বাংলাদেশের সাধারণ বাজারদর অনুযায়ী দাম গেস করো
+          </p>
+
+          <!-- Bot Status Live Chip -->
+          <div id="botLiveStatus" class="mt-3 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-[11px] text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="botStatusText">প্রতিপক্ষ দাম ভাবছে...</span>
+          </div>
+        </div>
+
+        <!-- Guess Input Controls -->
+        <div id="guessControls" class="bg-[#161e2e] border border-slate-700/80 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="guessInput" class="text-xs font-bold text-slate-300">তোমার দাম (৳)</label>
+            <button onclick="resetGuess()" class="text-[11px] text-slate-400 hover:text-amber-400 font-semibold px-2 py-0.5">
+              রিসেট ↺
+            </button>
+          </div>
+
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-amber-400 font-extrabold text-xl">৳</span>
+            <input id="guessInput" type="number" inputmode="numeric" min="1" max="500000" placeholder="0"
+              class="w-full pl-9 pr-4 py-3 rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-amber-400 text-white text-2xl font-extrabold num-font focus:outline-none transition">
+          </div>
+
+          <!-- Quick Adjust Buttons -->
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="adjustGuess(10)" class="py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 active:scale-95 transition num-font">+৳10</button>
+            <button onclick="adjustGuess(50)" class="py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 active:scale-95 transition num-font">+৳50</button>
+            <button onclick="adjustGuess(100)" class="py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 active:scale-95 transition num-font">+৳100</button>
+            <button onclick="adjustGuess(500)" class="py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 active:scale-95 transition num-font">+৳500</button>
+          </div>
+
+          <button id="lockBtn" onclick="lockPlayerGuess()"
+            class="btn-primary w-full py-3.5 rounded-xl font-extrabold text-base flex items-center justify-center gap-2">
+            <span>🔒</span> দাম লক করো (Lock Guess)
+          </button>
+        </div>
+
+        <!-- Waiting For Bot Banner (shown briefly if player locks before bot) -->
+        <div id="waitingBotBox" class="hidden bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4 text-center space-y-1.5">
+          <div class="text-sm font-bold text-amber-400">তোমার দাম লক হয়েছে: <span id="lockedPlayerVal" class="num-font">৳0</span></div>
+          <div class="text-xs text-slate-300 flex items-center justify-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            প্রতিপক্ষের দাম লক হওয়ার অপেক্ষা...
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: REVEAL ==================== -->
+      <section id="screen-reveal" class="hidden screen-enter flex-col gap-3.5 w-full">
+        <!-- Round Winner Banner -->
+        <div id="revealBanner" class="rounded-2xl p-3 text-center font-extrabold text-base border pop-reveal">
+          🎉 এই রাউন্ডে তুমি জিতেছ! (+1)
+        </div>
+
+        <!-- Actual Price Card -->
+        <div class="bg-[#161e2e] border border-amber-400/50 rounded-2xl p-4 text-center shadow-xl pop-reveal">
+          <div class="flex items-center justify-center gap-2 mb-1">
+            <span id="revealEmoji" class="text-2xl">☕</span>
+            <span id="revealItemName" class="text-sm font-bold text-slate-200">১ কাপ দুধ চা</span>
+          </div>
+          <div class="text-[11px] text-amber-300 font-semibold uppercase tracking-wide mt-2">আসল বাজারদর (Actual Price)</div>
+          <div id="revealActualPrice" class="text-4xl font-extrabold text-amber-400 num-font mt-1">৳10</div>
+        </div>
+
+        <!-- Comparison Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Player Result -->
+          <div id="playerResultCard" class="bg-[#161e2e] border-2 border-slate-700 rounded-2xl p-3.5 text-center space-y-1">
+            <div class="text-xs font-bold text-slate-300 truncate" id="revealPlayerLabel">তুমি</div>
+            <div id="revealPlayerGuess" class="text-2xl font-extrabold text-white num-font">৳15</div>
+            <div class="text-[11px] text-slate-400">
+              পার্থক্য: <span id="revealPlayerDiff" class="font-bold text-slate-200 num-font">৳5</span>
+            </div>
+            <div id="playerWinTag" class="hidden inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+              সবচেয়ে কাছে +1
+            </div>
+          </div>
+
+          <!-- Bot Result -->
+          <div id="botResultCard" class="bg-[#161e2e] border-2 border-slate-700 rounded-2xl p-3.5 text-center space-y-1">
+            <div class="flex items-center justify-center gap-1">
+              <span class="text-xs font-bold text-slate-300 truncate" id="revealBotLabel">DhakaBot</span>
+              <span class="px-1 py-0.2 text-[8px] font-bold bg-slate-700 text-amber-300 rounded num-font">BOT</span>
+            </div>
+            <div id="revealBotGuess" class="text-2xl font-extrabold text-white num-font">৳20</div>
+            <div class="text-[11px] text-slate-400">
+              পার্থক্য: <span id="revealBotDiff" class="font-bold text-slate-200 num-font">৳10</span>
+            </div>
+            <div id="botWinTag" class="hidden inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+              সবচেয়ে কাছে +1
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Score Reminder -->
+        <div class="text-center text-xs text-slate-400">
+          বর্তমান স্কোর: <span id="revealRunningScore" class="font-bold text-white num-font">তুমি 1 - 0 Bot</span>
+        </div>
+
+        <button id="nextRoundBtn" onclick="nextRound()"
+          class="btn-primary w-full py-4 rounded-2xl font-extrabold text-base flex items-center justify-center gap-2 mt-1">
+          <span>পরের রাউন্ড</span> <span>➡️</span>
+        </button>
+      </section>
+
+      <!-- ==================== SCREEN 5: FINAL RESULT ==================== -->
+      <section id="screen-final" class="hidden screen-enter flex-col gap-4 w-full py-2">
+        <div class="bg-[#161e2e] border border-amber-400/50 rounded-3xl p-5 text-center shadow-2xl space-y-3 pop-reveal">
+          <div id="finalTrophy" class="text-6xl leading-none">🏆</div>
+          <div>
+            <div id="finalBadge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-1.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+              জয়লাভ! (VICTORY)
+            </div>
+            <h2 id="finalTitle" class="text-2xl font-extrabold text-white">মার্কেট কিং!</h2>
+            <p id="finalSubtitle" class="text-xs text-slate-400 mt-1">তুমি দারুণভাবে বাজারদর অনুমান করেছ!</p>
+          </div>
+
+          <!-- Score Summary -->
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-around">
+            <div>
+              <div id="finalPlayerLabel" class="text-xs text-slate-400 font-semibold">তুমি</div>
+              <div id="finalPlayerScore" class="text-3xl font-extrabold text-amber-400 num-font mt-0.5">0</div>
+            </div>
+            <div class="text-slate-600 font-extrabold text-xl num-font">-</div>
+            <div>
+              <div class="flex items-center justify-center gap-1">
+                <span id="finalBotLabel" class="text-xs text-slate-400 font-semibold">DhakaBot</span>
+                <span class="px-1 py-0.2 text-[8px] font-bold bg-slate-700 text-amber-300 rounded num-font">BOT</span>
+              </div>
+              <div id="finalBotScore" class="text-3xl font-extrabold text-emerald-400 num-font mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-400">
+            মোট রাউন্ড: <span id="finalTotalRounds" class="font-bold text-slate-200 num-font">5</span> টি
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <button onclick="shareResult()"
+          class="w-full py-3.5 rounded-2xl font-extrabold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 active:scale-95 transition">
+          <span>📲</span> বন্ধুকে চ্যালেঞ্জ করো (Share Result)
+        </button>
+
+        <button onclick="playAgain()"
+          class="btn-primary w-full py-3.5 rounded-2xl font-extrabold text-base flex items-center justify-center gap-2">
+          <span>🔄</span> আবার খেলো (Play Again)
+        </button>
+
+        <button onclick="showScreen('home')"
+          class="w-full py-2.5 text-xs font-semibold text-slate-400 hover:text-white transition">
+          🏠 হোম স্ক্রিনে ফিরে যাও
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Footer Note -->
+    <footer class="w-full text-center py-2 mt-2">
+      <p class="text-[10px] text-slate-500">
+        * সকল মূল্য আনুমানিক বাংলাদেশি বাজারদর (৳) অনুযায়ী দেওয়া হয়েছে
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- Toast Notification (No alert/confirm used) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-amber-400/60 text-white text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 whitespace-nowrap">
+    <span id="toastIcon">✅</span>
+    <span id="toastMsg">কপি হয়েছে!</span>
+  </div>
+
+  <script>
+    // ==================== ITEMS DATABASE (20 Realistic BD Items) ====================
+    const ITEMS_DB = [
+      { name: "১ কাপ দুধ চা (টং)", category: "স্ট্রিট ফুড", price: 10, emoji: "☕", hint: "সাধারণ চায়ের দোকানের দাম" },
+      { name: "১ প্লেট কাচ্চি বিরিয়ানি", category: "স্ট্রিট ফুড", price: 320, emoji: "🍛", hint: "রেগুলার হাফ/ফুল প্লেট" },
+      { name: "Casio fx-991EX ক্যালকুলেটর", category: "শিক্ষা", price: 2100, emoji: "🧮", hint: "সায়েন্টিফিক ক্যালকুলেটর" },
+      { name: "১০০০০mAh পাওয়ার ব্যাংক", category: "টেক", price: 1400, emoji: "🔋", hint: "জনপ্রিয় ব্র্যান্ডের বেসিক মডেল" },
+      { name: "১ কেজি পদ্মার ইলিশ", category: "ডেইলি লাইফ", price: 1600, emoji: "🐟", hint: "মাঝারি-বড় সাইজের ইলিশ" },
+      { name: "মিনি আইপিএস / রাউটার ব্যাকআপ", category: "টেক", price: 1250, emoji: "📶", hint: "Wi-Fi রাউটার ইউপিএস" },
+      { name: "সাধারণ বাইক হেলমেট", category: "ডেইলি লাইফ", price: 950, emoji: "🪖", hint: "নরমাল ফুল-ফেস হেলমেট" },
+      { name: "Bluetooth TWS ইয়ারবাড", category: "টেক", price: 850, emoji: "🎧", hint: "বাজেট ওয়্যারলেস ইয়ারবাড" },
+      { name: "১টি সিঙ্গারা ও পেঁয়াজু", category: "স্ট্রিট ফুড", price: 25, emoji: "🥟", hint: "বিকেলের ঝটপট নাশতা" },
+      { name: "ক্রিকেট ব্যাট (টেপ টেনিস)", category: "গেমিং ও শখ", price: 750, emoji: "🏏", hint: "কাঠের স্ট্যান্ডার্ড ব্যাট" },
+      { name: "১ লিটার সয়াবিন তেল", category: "ডেইলি লাইফ", price: 180, emoji: "🫗", hint: "বোতলজাত ভোজ্য তেল" },
+      { name: "১ ডজন ফার্মের ডিম", category: "ডেইলি লাইফ", price: 165, emoji: "🥚", hint: "১২টি লাল/সাদা ডিম" },
+      { name: "USB কিবোর্ড (বাজেট)", category: "টেক", price: 550, emoji: "⌨️", hint: "সাধারণ ওয়্যার্ড কিবোর্ড" },
+      { name: "১ প্লেট ফুচকা (স্পেশাল)", category: "স্ট্রিট ফুড", price: 60, emoji: "🥙", hint: "টক ও ডিমসহ" },
+      { name: "ফুটবল (সাইজ ৫)", category: "গেমিং ও শখ", price: 650, emoji: "⚽", hint: "লোকাল মার্কেটের সেলাই করা বল" },
+      { name: "রাইস কুকার (১.৮ লিটার)", category: "ডেইলি লাইফ", price: 2250, emoji: "🍲", hint: "সাধারণ সিঙ্গেল পট" },
+      { name: "১টি বড় কলমদানি/জ্যামিতি বক্স", category: "শিক্ষা", price: 180, emoji: "📐", hint: "মেটাল কম্পাস সেটসহ" },
+      { name: "ফোনের টেম্পার্ড গ্লাস", category: "টেক", price: 150, emoji: "📱", hint: "সাধারণ গ্লাস প্রটেক্টর" },
+      { name: "১ প্যাকেট ম্যাগি নুডলস (৮ প্যাক)", category: "ডেইলি লাইফ", price: 220, emoji: "🍜", hint: "ফ্যামিলি প্যাক" },
+      { name: "ছাতা (বড় ফোল্ডিং)", category: "ডেইলি লাইফ", price: 450, emoji: "☂️", hint: "বর্ষার মজবুত ছাতা" }
+    ];
+
+    const BOT_PROFILES = [
+      { name: "DhakaBot", style: "Balanced" },
+      { name: "ChittagongBidder", style: "Aggressive" },
+      { name: "SylhetKing", style: "Careful" },
+      { name: "BazarMaster", style: "Balanced" }
+    ];
+
+    // ==================== GAME STATE ====================
+    let state = {
+      playerName: "তুমি",
+      totalRounds: 5,
+      currentRound: 0,
+      playerScore: 0,
+      botScore: 0,
+      bot: BOT_PROFILES[0],
+      deck: [],
+      timer: 20,
+      timerInterval: null,
+      botTimeout: null,
+      searchTimeout: null,
+      playerLocked: false,
+      botLocked: false,
+      playerGuess: 0,
+      botGuess: 0,
+      soundEnabled: true,
+      audioCtx: null
+    };
+
+    // ==================== AUDIO SYNTH (Web Audio API) ====================
+    function getAudioCtx() {
+      if (!state.audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) state.audioCtx = new AudioContext();
+      }
+      if (state.audioCtx && state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    }
+
+    function playTone(freq, type, duration, gainVal = 0.08, delay = 0) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function sfxTick() { playTone(520, 'sine', 0.05, 0.04); }
+    function sfxLock() { playTone(680, 'triangle', 0.09, 0.09); playTone(920, 'triangle', 0.12, 0.08, 0.06); }
+    function sfxMatch() { playTone(523, 'sine', 0.12, 0.08); playTone(659, 'sine', 0.14, 0.08, 0.1); playTone(784, 'sine', 0.22, 0.09, 0.2); }
+    function sfxReveal() { playTone(440, 'triangle', 0.12, 0.08); playTone(587, 'triangle', 0.18, 0.09, 0.12); }
+    function sfxWin() { playTone(523, 'triangle', 0.14, 0.09); playTone(659, 'triangle', 0.14, 0.09, 0.1); playTone(784, 'triangle', 0.28, 0.1, 0.2); }
+    function sfxLose() { playTone(320, 'sawtooth', 0.18, 0.06); playTone(240, 'sawtooth', 0.25, 0.06, 0.15); }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('muteIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      showToast(state.soundEnabled ? 'সাউন্ড চালু হয়েছে' : 'সাউন্ড বন্ধ হয়েছে', state.soundEnabled ? '🔊' : '🔇');
+    }
+
+    // ==================== UI HELPERS ====================
+    function showScreen(name) {
+      ['home', 'matchmaking', 'game', 'reveal', 'final'].forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (s === name) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function selectRounds(num) {
+      state.totalRounds = num;
+      const b5 = document.getElementById('roundBtn5');
+      const b10 = document.getElementById('roundBtn10');
+      if (num === 5) {
+        b5.className = "py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition flex items-center justify-center gap-1.5 bg-amber-500/15 border-amber-400 text-amber-300";
+        b10.className = "py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition flex items-center justify-center gap-1.5 bg-slate-900/60 border-slate-700 text-slate-300";
+      } else {
+        b10.className = "py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition flex items-center justify-center gap-1.5 bg-amber-500/15 border-amber-400 text-amber-300";
+        b5.className = "py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition flex items-center justify-center gap-1.5 bg-slate-900/60 border-slate-700 text-slate-300";
+      }
+      sfxTick();
+    }
+
+    function formatTaka(val) {
+      return `৳${Number(val).toLocaleString('en-US')}`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function confirmGoHome() {
+      clearTimers();
+      showScreen('home');
+    }
+
+    function clearTimers() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      if (state.botTimeout) clearTimeout(state.botTimeout);
+      if (state.searchTimeout) clearTimeout(state.searchTimeout);
+    }
+
+    // ==================== MATCHMAKING ====================
+    function startMatchmaking() {
+      getAudioCtx();
+      sfxTick();
+      const inputName = document.getElementById('playerNameInput').value.trim();
+      state.playerName = inputName || "তুমি";
+      state.bot = BOT_PROFILES[Math.floor(Math.random() * BOT_PROFILES.length)];
+
+      // Reset UI
+      document.getElementById('searchCenterIcon').textContent = '🔎';
+      document.getElementById('matchStatusTitle').textContent = 'প্রতিপক্ষ খোঁজা হচ্ছে...';
+      document.getElementById('matchStatusSub').textContent = 'অনলাইন প্লেয়ার সার্চ করা হচ্ছে (অপেক্ষা করো)';
+      document.getElementById('matchedPreview').classList.add('hidden');
+      document.getElementById('matchedPreview').classList.remove('flex');
+      document.getElementById('matchPlayerName').textContent = state.playerName;
+      document.getElementById('matchBotName').textContent = state.bot.name;
+
+      showScreen('matchmaking');
+
+      // Realistic 4–5.5 second matchmaking delay
+      const waitMs = 3800 + Math.floor(Math.random() * 1600);
+      state.searchTimeout = setTimeout(() => {
+        sfxMatch();
+        document.getElementById('searchCenterIcon').textContent = '⚡';
+        document.getElementById('matchStatusTitle').textContent = 'প্রতিপক্ষ পাওয়া গেছে!';
+        document.getElementById('matchStatusSub').textContent = 'ম্যাচ শুরু হচ্ছে...';
+        document.getElementById('matchedPreview').classList.remove('hidden');
+        document.getElementById('matchedPreview').classList.add('flex');
+
+        state.searchTimeout = setTimeout(() => {
+          initGame();
+        }, 1600);
+      }, waitMs);
+    }
+
+    function cancelMatchmaking() {
+      clearTimers();
+      showScreen('home');
+    }
+
+    // ==================== GAME LOGIC ====================
+    function initGame() {
+      state.currentRound = 0;
+      state.playerScore = 0;
+      state.botScore = 0;
+      state.deck = shuffleArray(ITEMS_DB).slice(0, state.totalRounds);
+
+      document.getElementById('hudPlayerName').textContent = state.playerName;
+      document.getElementById('hudBotName').textContent = state.bot.name;
+      updateHudScores();
+      startRound();
+    }
+
+    function updateHudScores() {
+      document.getElementById('hudPlayerScore').textContent = state.playerScore;
+      document.getElementById('hudBotScore').textContent = state.botScore;
+    }
+
+    function computeBotGuess(actualPrice) {
+      // Realistic error between ±15% to ±38%
+      const errPercent = 0.15 + Math.random() * 0.23;
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      let raw = actualPrice * (1 + dir * errPercent);
+      // Human-friendly rounding
+      if (actualPrice <= 50) {
+        raw = Math.round(raw / 5) * 5;
+        if (raw < 5) raw = 5;
+      } else if (actualPrice <= 300) {
+        raw = Math.round(raw / 10) * 10;
+      } else if (actualPrice <= 1000) {
+        raw = Math.round(raw / 25) * 25;
+      } else {
+        raw = Math.round(raw / 50) * 50;
+      }
+      return Math.max(5, raw);
+    }
+
+    function startRound() {
+      clearTimers();
+      const item = state.deck[state.currentRound];
+      state.playerLocked = false;
+      state.botLocked = false;
+      state.playerGuess = 0;
+      state.botGuess = computeBotGuess(item.price);
+      state.timer = 20;
+
+      // Update UI
+      document.getElementById('hudRoundText').textContent = `রাউন্ড ${state.currentRound + 1}/${state.totalRounds}`;
+      document.getElementById('itemCategory').textContent = item.category;
+      document.getElementById('itemEmoji').textContent = item.emoji;
+      document.getElementById('itemName').textContent = item.name;
+      document.getElementById('itemHint').textContent = item.hint;
+      document.getElementById('guessInput').value = '';
+      document.getElementById('guessInput').disabled = false;
+      document.getElementById('lockBtn').disabled = false;
+      document.getElementById('guessControls').classList.remove('hidden');
+      document.getElementById('waitingBotBox').classList.add('hidden');
+      document.getElementById('botStatusText').textContent = `${state.bot.name} দাম ভাবছে...`;
+      document.getElementById('botLiveStatus').className = "mt-3 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-[11px] text-slate-300 flex items-center gap-1.5";
+
+      updateTimerUI();
+      showScreen('game');
+
+      // Bot locks in 2–5 seconds realistically
+      const botDelay = 2200 + Math.floor(Math.random() * 3200);
+      state.botTimeout = setTimeout(() => {
+        state.botLocked = true;
+        document.getElementById('botStatusText').textContent = `${state.bot.name} দাম লক করেছে! 🔒`;
+        document.getElementById('botLiveStatus').className = "mt-3 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] text-emerald-300 flex items-center gap-1.5 font-semibold";
+        checkBothLocked();
+      }, botDelay);
+
+      // Start countdown timer
+      state.timerInterval = setInterval(() => {
+        state.timer--;
+        updateTimerUI();
+        if (state.timer <= 5 && state.timer > 0) sfxTick();
+        if (state.timer <= 0) {
+          clearInterval(state.timerInterval);
+          if (!state.playerLocked) {
+            lockPlayerGuess(true);
+          }
+          if (!state.botLocked) {
+            state.botLocked = true;
+          }
+          checkBothLocked();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const valEl = document.getElementById('timerValue');
+      const barEl = document.getElementById('timerBar');
+      const pillEl = document.getElementById('timerPill');
+      valEl.textContent = state.timer;
+      barEl.style.width = `${(state.timer / 20) * 100}%`;
+
+      if (state.timer <= 5) {
+        barEl.className = "h-full bg-red-500 transition-all duration-1000 linear";
+        pillEl.className = "mt-1 px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-500 flex items-center gap-1 text-xs font-extrabold text-red-400 num-font";
+      } else {
+        barEl.className = "h-full bg-amber-400 transition-all duration-1000 linear";
+        pillEl.className = "mt-1 px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 flex items-center gap-1 text-xs font-extrabold text-emerald-400 num-font";
+      }
+    }
+
+    function adjustGuess(amount) {
+      if (state.playerLocked) return;
+      const input = document.getElementById('guessInput');
+      const current = parseInt(input.value, 10) || 0;
+      input.value = current + amount;
+      sfxTick();
+    }
+
+    function resetGuess() {
+      if (state.playerLocked) return;
+      document.getElementById('guessInput').value = '';
+      sfxTick();
+    }
+
+    function lockPlayerGuess(isTimeout = false) {
+      if (state.playerLocked) return;
+      const input = document.getElementById('guessInput');
+      const val = parseInt(input.value, 10);
+
+      if (!isTimeout && (isNaN(val) || val <= 0)) {
+        showToast('দয়া করে একটি সঠিক দাম (৳) লেখো!', '⚠️');
+        input.focus();
+        return;
+      }
+
+      state.playerGuess = isNaN(val) || val <= 0 ? 0 : val;
+      state.playerLocked = true;
+      sfxLock();
+
+      document.getElementById('guessInput').disabled = true;
+      document.getElementById('lockBtn').disabled = true;
+      document.getElementById('guessControls').classList.add('hidden');
+      document.getElementById('lockedPlayerVal').textContent = formatTaka(state.playerGuess);
+      document.getElementById('waitingBotBox').classList.remove('hidden');
+
+      checkBothLocked();
+    }
+
+    function checkBothLocked() {
+      if (state.playerLocked && state.botLocked) {
+        clearTimers();
+        setTimeout(() => {
+          showRevealScreen();
+        }, 450);
+      }
+    }
+
+    function showRevealScreen() {
+      const item = state.deck[state.currentRound];
+      const pDiff = Math.abs(item.price - state.playerGuess);
+      const bDiff = Math.abs(item.price - state.botGuess);
+
+      const banner = document.getElementById('revealBanner');
+      const pCard = document.getElementById('playerResultCard');
+      const bCard = document.getElementById('botResultCard');
+      const pTag = document.getElementById('playerWinTag');
+      const bTag = document.getElementById('botWinTag');
+
+      pCard.className = "bg-[#161e2e] border-2 border-slate-700 rounded-2xl p-3.5 text-center space-y-1";
+      bCard.className = "bg-[#161e2e] border-2 border-slate-700 rounded-2xl p-3.5 text-center space-y-1";
+      pTag.classList.add('hidden');
+      bTag.classList.add('hidden');
+
+      if (pDiff < bDiff) {
+        state.playerScore++;
+        sfxWin();
+        banner.textContent = "🎉 এই রাউন্ডে তুমি জিতেছ! (+1 পয়েন্ট)";
+        banner.className = "rounded-2xl p-3 text-center font-extrabold text-sm border bg-emerald-500/15 border-emerald-400 text-emerald-300 pop-reveal";
+        pCard.classList.add('border-emerald-400', 'bg-emerald-500/5');
+        pTag.classList.remove('hidden');
+      } else if (bDiff < pDiff) {
+        state.botScore++;
+        sfxLose();
+        banner.textContent = `😅 ${state.bot.name} এই রাউন্ডে জিতেছে!`;
+        banner.className = "rounded-2xl p-3 text-center font-extrabold text-sm border bg-red-500/15 border-red-400 text-red-300 pop-reveal";
+        bCard.classList.add('border-emerald-400', 'bg-emerald-500/5');
+        bTag.classList.remove('hidden');
+      } else {
+        state.playerScore++;
+        state.botScore++;
+        sfxReveal();
+        banner.textContent = "🤝 একদম টাই! দুজনেই +1 পয়েন্ট!";
+        banner.className = "rounded-2xl p-3 text-center font-extrabold text-sm border bg-amber-500/15 border-amber-400 text-amber-300 pop-reveal";
+        pTag.classList.remove('hidden');
+        bTag.classList.remove('hidden');
+      }
+
+      updateHudScores();
+
+      document.getElementById('revealEmoji').textContent = item.emoji;
+      document.getElementById('revealItemName').textContent = item.name;
+      document.getElementById('revealActualPrice').textContent = formatTaka(item.price);
+      document.getElementById('revealPlayerLabel').textContent = state.playerName;
+      document.getElementById('revealBotLabel').textContent = state.bot.name;
+      document.getElementById('revealPlayerGuess').textContent = formatTaka(state.playerGuess);
+      document.getElementById('revealBotGuess').textContent = formatTaka(state.botGuess);
+      document.getElementById('revealPlayerDiff').textContent = formatTaka(pDiff);
+      document.getElementById('revealBotDiff').textContent = formatTaka(bDiff);
+      document.getElementById('revealRunningScore').textContent = `${state.playerName} ${state.playerScore} - ${state.botScore} ${state.bot.name}`;
+
+      const nextBtn = document.getElementById('nextRoundBtn');
+      if (state.currentRound + 1 >= state.totalRounds) {
+        nextBtn.innerHTML = '<span>ফাইনাল রেজাল্ট দেখো</span> <span>🏆</span>';
+      } else {
+        nextBtn.innerHTML = '<span>পরের রাউন্ড</span> <span>➡️</span>';
+      }
+
+      showScreen('reveal');
+    }
+
+    function nextRound() {
+      sfxTick();
+      state.currentRound++;
+      if (state.currentRound >= state.totalRounds) {
+        showFinalScreen();
+      } else {
+        startRound();
+      }
+    }
+
+    function showFinalScreen() {
+      document.getElementById('finalPlayerLabel').textContent = state.playerName;
+      document.getElementById('finalBotLabel').textContent = state.bot.name;
+      document.getElementById('finalPlayerScore').textContent = state.playerScore;
+      document.getElementById('finalBotScore').textContent = state.botScore;
+      document.getElementById('finalTotalRounds').textContent = state.totalRounds;
+
+      const trophy = document.getElementById('finalTrophy');
+      const badge = document.getElementById('finalBadge');
+      const title = document.getElementById('finalTitle');
+      const sub = document.getElementById('finalSubtitle');
+
+      if (state.playerScore > state.botScore) {
+        sfxWin();
+        trophy.textContent = '🏆';
+        badge.textContent = 'জয়লাভ! (VICTORY)';
+        badge.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-1.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+        title.textContent = state.playerScore === state.totalRounds ? 'মার্কেট কিং! 👑' : 'দাম বিশারদ!';
+        sub.textContent = 'বাংলাদেশের বাজারদর তোমার নখদর্পণে!';
+      } else if (state.playerScore < state.botScore) {
+        sfxLose();
+        trophy.textContent = '😅';
+        badge.textContent = 'পরাজয় (DEFEAT)';
+        badge.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-1.5 bg-red-500/20 text-red-400 border border-red-500/40";
+        title.textContent = 'আবার চেষ্টা করো!';
+        sub.textContent = 'একটু কাছাকাছি গেলেই পরের ম্যাচটা তোমার!';
+      } else {
+        sfxReveal();
+        trophy.textContent = '🤝';
+        badge.textContent = 'ড্র (DRAW)';
+        badge.className = "inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-1.5 bg-amber-500/20 text-amber-400 border border-amber-500/40";
+        title.textContent = 'হাড্ডাহাড্ডি লড়াই!';
+        sub.textContent = 'দুজনের দাম অনুমান সমান সমান!';
+      }
+
+      showScreen('final');
+    }
+
+    function playAgain() {
+      sfxTick();
+      startMatchmaking();
+    }
+
+    // ==================== SHARE RESULT (Clipboard Fallback) ====================
+    function shareResult() {
+      const text = `🔨 Auction Battle BD তে আমি ${state.totalRounds} রাউন্ডে ${state.playerScore}-${state.botScore} স্কোরে খেলেছি (${state.bot.name}-এর সাথে)! তুমি কি আমার চেয়ে ভালো দাম (৳) গেস করতে পারবে? 🔥`;
+      
+      // Reliable copy for iframe / mobile browsers
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('চ্যালেঞ্জ মেসেজ কপি হয়েছে! এখন পেস্ট করো।', '📋');
+        sfxTick();
+      } catch (err) {
+        showToast('কপি করা যায়নি, আবার চেষ্টা করো।', '⚠️');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // Enter key submits guess
+    document.getElementById('guessInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') lockPlayerGuess();
+    });
+  </script>
+</body>
+</html>
+```
