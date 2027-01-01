@@ -487,7 +487,39 @@
   { name: "১ প্যাকেট ম্যাগি নুডলস (৮ প্যাক)", category: "ডেইলি লাইফ", price: 220, emoji: "🍜", query: "maggi instant noodles pack" },
   { name: "ছাতা (বড় ফোল্ডিং)", category: "ডেইলি লাইফ", price: 600, emoji: "☂️", query: "folding umbrella" }
 ];
+async function loadItemImage(item) {
+  const imgEl = document.getElementById('itemImg');
+  const emojiEl = document.getElementById('itemEmoji');
+  if (!imgEl || !emojiEl) return;
 
+  imgEl.classList.add('hidden');
+  imgEl.src = '';
+  emojiEl.classList.remove('hidden');
+
+  if (!item || !item.query) return;
+
+  try {
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=400&gsrsearch=${encodeURIComponent(item.query + ' filetype:bitmap')}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+    const info = pages[0]?.imageinfo?.[0];
+    const imgUrl = info?.thumburl || info?.url;
+
+    if (!imgUrl) return;
+    imgEl.onload = () => {
+      emojiEl.classList.add('hidden');
+      imgEl.classList.remove('hidden');
+    };
+    imgEl.onerror = () => {
+      imgEl.classList.add('hidden');
+      emojiEl.classList.remove('hidden');
+    };
+    imgEl.src = imgUrl;
+  } catch (e) {
+    // ছবি না পেলে ইমোজিই থাকবে
+  }
+}
 
     const BOT_PROFILES = [
       { name: "DhakaBot", style: "Balanced" },
