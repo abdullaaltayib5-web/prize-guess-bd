@@ -466,27 +466,28 @@
   <script>
     // ==================== ITEMS DATABASE (20 Realistic BD Items) ====================
     const ITEMS_DB = [
-      { name: "১ কাপ দুধ চা (টং)", category: "স্ট্রিট ফুড", price: 10, emoji: "☕", hint: "সাধারণ চায়ের দোকানের দাম" },
-      { name: "১ প্লেট কাচ্চি বিরিয়ানি", category: "স্ট্রিট ফুড", price: 320, emoji: "🍛", hint: "রেগুলার হাফ/ফুল প্লেট" },
-      { name: "Casio fx-991EX ক্যালকুলেটর", category: "শিক্ষা", price: 2100, emoji: "🧮", hint: "সায়েন্টিফিক ক্যালকুলেটর" },
-      { name: "১০০০০mAh পাওয়ার ব্যাংক", category: "টেক", price: 1400, emoji: "🔋", hint: "জনপ্রিয় ব্র্যান্ডের বেসিক মডেল" },
-      { name: "১ কেজি পদ্মার ইলিশ", category: "ডেইলি লাইফ", price: 1600, emoji: "🐟", hint: "মাঝারি-বড় সাইজের ইলিশ" },
-      { name: "মিনি আইপিএস / রাউটার ব্যাকআপ", category: "টেক", price: 1250, emoji: "📶", hint: "Wi-Fi রাউটার ইউপিএস" },
-      { name: "সাধারণ বাইক হেলমেট", category: "ডেইলি লাইফ", price: 950, emoji: "🪖", hint: "নরমাল ফুল-ফেস হেলমেট" },
-      { name: "Bluetooth TWS ইয়ারবাড", category: "টেক", price: 850, emoji: "🎧", hint: "বাজেট ওয়্যারলেস ইয়ারবাড" },
-      { name: "১টি সিঙ্গারা ও পেঁয়াজু", category: "স্ট্রিট ফুড", price: 25, emoji: "🥟", hint: "বিকেলের ঝটপট নাশতা" },
-      { name: "ক্রিকেট ব্যাট (টেপ টেনিস)", category: "গেমিং ও শখ", price: 750, emoji: "🏏", hint: "কাঠের স্ট্যান্ডার্ড ব্যাট" },
-      { name: "১ লিটার সয়াবিন তেল", category: "ডেইলি লাইফ", price: 180, emoji: "🫗", hint: "বোতলজাত ভোজ্য তেল" },
-      { name: "১ ডজন ফার্মের ডিম", category: "ডেইলি লাইফ", price: 165, emoji: "🥚", hint: "১২টি লাল/সাদা ডিম" },
-      { name: "USB কিবোর্ড (বাজেট)", category: "টেক", price: 550, emoji: "⌨️", hint: "সাধারণ ওয়্যার্ড কিবোর্ড" },
-      { name: "১ প্লেট ফুচকা (স্পেশাল)", category: "স্ট্রিট ফুড", price: 60, emoji: "🥙", hint: "টক ও ডিমসহ" },
-      { name: "ফুটবল (সাইজ ৫)", category: "গেমিং ও শখ", price: 650, emoji: "⚽", hint: "লোকাল মার্কেটের সেলাই করা বল" },
-      { name: "রাইস কুকার (১.৮ লিটার)", category: "ডেইলি লাইফ", price: 2250, emoji: "🍲", hint: "সাধারণ সিঙ্গেল পট" },
-      { name: "১টি বড় কলমদানি/জ্যামিতি বক্স", category: "শিক্ষা", price: 180, emoji: "📐", hint: "মেটাল কম্পাস সেটসহ" },
-      { name: "ফোনের টেম্পার্ড গ্লাস", category: "টেক", price: 150, emoji: "📱", hint: "সাধারণ গ্লাস প্রটেক্টর" },
-      { name: "১ প্যাকেট ম্যাগি নুডলস (৮ প্যাক)", category: "ডেইলি লাইফ", price: 220, emoji: "🍜", hint: "ফ্যামিলি প্যাক" },
-      { name: "ছাতা (বড় ফোল্ডিং)", category: "ডেইলি লাইফ", price: 450, emoji: "☂️", hint: "বর্ষার মজবুত ছাতা" }
-    ];
+  { name: "১ কাপ দুধ চা (টং)", category: "স্ট্রিট ফুড", price: 10, emoji: "☕", query: "milk tea cup" },
+  { name: "১ প্লেট কাচ্চি বিরিয়ানি", category: "স্ট্রিট ফুড", price: 320, emoji: "🍛", query: "kacchi biryani plate" },
+  { name: "Casio fx-991EX ক্যালকুলেটর", category: "শিক্ষা", price: 1400, emoji: "🧮", query: "Casio fx-991EX scientific calculator" },
+  { name: "১০০০০mAh পাওয়ার ব্যাংক", category: "টেক", price: 1400, emoji: "🔋", query: "power bank 10000mah" },
+  { name: "১ কেজি পদ্মার ইলিশ", category: "ডেইলি লাইফ", price: 1600, emoji: "🐟", query: "hilsa fish" },
+  { name: "মিনি আইপিএস / রাউটার ব্যাকআপ", category: "টেক", price: 1250, emoji: "📶", query: "mini ups wifi router" },
+  { name: "সাধারণ বাইক হেলমেট", category: "ডেইলি লাইফ", price: 950, emoji: "🪖", query: "motorcycle helmet" },
+  { name: "Bluetooth TWS ইয়ারবাড", category: "টেক", price: 850, emoji: "🎧", query: "wireless earbuds" },
+  { name: "১টি সিঙ্গারা ও পেঁয়াজু", category: "স্ট্রিট ফুড", price: 10, emoji: "🥟", query: "samosa bengali singara" },
+  { name: "ক্রিকেট ব্যাট (টেপ টেনিস)", category: "গেমিং ও শখ", price: 750, emoji: "🏏", query: "wooden cricket bat" },
+  { name: "১ লিটার সয়াবিন তেল", category: "ডেইলি লাইফ", price: 180, emoji: "🫗", query: "soybean cooking oil bottle" },
+  { name: "১ ডজন ফার্মের ডিম", category: "ডেইলি লাইফ", price: 160, emoji: "🥚", query: "eggs tray" },
+  { name: "USB কিবোর্ড (বাজেট)", category: "টেক", price: 550, emoji: "⌨️", query: "usb wired keyboard" },
+  { name: "১ প্লেট ফুচকা (স্পেশাল)", category: "স্ট্রিট ফুড", price: 50, emoji: "🥙", query: "pani puri fuchka" },
+  { name: "ফুটবল (সাইজ ৫)", category: "গেমিং ও শখ", price: 800, emoji: "⚽", query: "football soccer ball" },
+  { name: "রাইস কুকার (১.৮ লিটার)", category: "ডেইলি লাইফ", price: 2250, emoji: "🍲", query: "electric rice cooker" },
+  { name: "১টি বড় কলমদানি/জ্যামিতি বক্স", category: "শিক্ষা", price: 180, emoji: "📐", query: "geometry box compass set" },
+  { name: "ফোনের টেম্পার্ড গ্লাস", category: "টেক", price: 130, emoji: "📱", query: "smartphone tempered glass screen protector" },
+  { name: "১ প্যাকেট ম্যাগি নুডলস (৮ প্যাক)", category: "ডেইলি লাইফ", price: 220, emoji: "🍜", query: "maggi instant noodles pack" },
+  { name: "ছাতা (বড় ফোল্ডিং)", category: "ডেইলি লাইফ", price: 600, emoji: "☂️", query: "folding umbrella" }
+];
+
 
     const BOT_PROFILES = [
       { name: "DhakaBot", style: "Balanced" },
