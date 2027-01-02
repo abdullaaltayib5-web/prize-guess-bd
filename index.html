@@ -750,7 +750,7 @@ async function loadItemImage(item) {
       document.getElementById('itemCategory').textContent = item.category;
       document.getElementById('itemEmoji').textContent = item.emoji;
       document.getElementById('itemName').textContent = item.name;
-      document.getElementById('itemHint').textContent = item.hint;
+      loadItemImage(item);
       document.getElementById('guessInput').value = '';
       document.getElementById('guessInput').disabled = false;
       document.getElementById('lockBtn').disabled = false;
